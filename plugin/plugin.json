@@ -1,7 +1,7 @@
 {
   "id": "pixiv-watch",
   "name": "Pixiv 收藏追踪",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "api_version": "2",
   "description": "定期检查收藏，只补缺页，保留原图和标签。新作私密入库，取消收藏不删除归档。停用即暂停。",
   "runtime": "python>=3.11",

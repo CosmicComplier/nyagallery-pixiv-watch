@@ -25,16 +25,28 @@ def build(base, dest):
             "Expected original v1.1.0 release. Check component bindings before upgrading."
         )
     js = script.decode()
-    # Insert a React child in PluginCard, adjacent to its collapsible settings.
-    anchor = 'o&&m.length>0&&e.jsxs(pt,{className:"space-y-3 border-t border-border/60 pt-4"'
-    if js.count(anchor) != 1:
-        raise RuntimeError("Unexpected plugin card")
-    child = (
-        'a.id==="pixiv-watch"&&e.jsx(PixivWatchControl,{React:i,Button:X,request:te,'
-        "cache:n,t:s,enabled:t.enabled,dirty:d.isPending||JSON.stringify(c)!==JSON.stringify(t.config||{})}),"
+    # Reuse the header action row. A footer button can sit under the floating dock.
+    start = js.index("function Zh({plugin:t})")
+    end = js.index("function ex({field:", start)
+    card = js[start:end]
+    hook = (
+        'm=a.config_schema||[],watch=usePixivWatch({React:i,Button:X,request:te,'
+        'cache:n,t:s,selected:a.id==="pixiv-watch",enabled:t.enabled,'
+        'dirty:d.isPending||JSON.stringify(c)!==JSON.stringify(t.config||{})});return'
     )
+    replacements = {
+        "m=a.config_schema||[];return": hook,
+        'className:"min-w-0 space-y-1",children:':
+            'className:"min-w-0 space-y-1",style:watch?{flex:"1 1 22rem"}:void 0,children:',
+        'children:[m.length>0&&e.jsx(X,': 'children:[watch?.button,m.length>0&&e.jsx(X,',
+        't.last_error&&e.jsxs("p",': 'watch?.summary,t.last_error&&e.jsxs("p",',
+    }
+    for anchor, replacement in replacements.items():
+        if card.count(anchor) != 1:
+            raise RuntimeError("Unexpected plugin card")
+        card = card.replace(anchor, replacement)
     component = Path(__file__).with_name("sync-button.js").read_text(encoding="utf8")
-    patched = (js.replace(anchor, child + anchor) + "\n" + component + "\n").encode()
+    patched = (js[:start] + card + js[end:] + "\n" + component + "\n").encode()
     new_entry = "assets/index-" + hashlib.sha256(patched).hexdigest()[:12] + ".js"
     (dest / "assets").mkdir(parents=True, exist_ok=False)
     for path in (*assets, *PUBLIC):

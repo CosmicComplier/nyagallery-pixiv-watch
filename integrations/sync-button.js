@@ -1,5 +1,5 @@
 // Receives the gallery's own React, Button, API client and query cache.
-function PixivWatchControl({ React, Button, request, cache, enabled, dirty, t }) {
+function usePixivWatch({ React, Button, request, cache, selected, enabled, dirty, t }) {
   const h = React.createElement;
   const [status, setStatus] = React.useState(null);
   const [error, setError] = React.useState("");
@@ -30,16 +30,18 @@ function PixivWatchControl({ React, Button, request, cache, enabled, dirty, t })
   }
 
   React.useEffect(() => {
-    if (enabled) load("status");
+    if (selected && enabled) load("status");
     else setStatus(null);
     return () => { ticket.current++; };
-  }, [enabled]);
+  }, [selected, enabled]);
 
   React.useEffect(() => {
-    if (!enabled || sending || !active) return;
+    if (!selected || !enabled || sending || !active) return;
     const timer = setInterval(() => load("status"), error ? 10000 : 4000);
     return () => clearInterval(timer);
-  }, [enabled, sending, active, status, error]);
+  }, [selected, enabled, sending, active, status, error]);
+
+  if (!selected) return null;
 
   function describe() {
     if (!enabled) return t("启用后可同步", "Enable to sync");
@@ -77,12 +79,13 @@ function PixivWatchControl({ React, Button, request, cache, enabled, dirty, t })
       t("不可用 ", "Unavailable ") + status.masked, t("失败 ", "Failed ") + status.failed].join(" · ");
   }
 
-  return h("div", { className: "flex flex-wrap items-center gap-2 border-t border-border/60 pt-4",
-    style: {margin: "0 1.5rem 1rem"} },
-    h(Button, { type: "button", size: "sm", disabled: !enabled || dirty || sending || active,
+  return {
+    button: h(Button, { type: "button", size: "sm", disabled: !enabled || dirty || sending || active,
+      style: { scrollMarginBlock: "7rem" },
       onClick: () => { setSending(true); setError(""); load("update"); } },
       active || sending ? t("同步中…", "Syncing…") : t("立即同步", "Sync now")),
-    h("span", { role: "status", "aria-live": "polite",
+    summary: h("div", { role: "status", "aria-live": "polite",
       className: error || status?.failed ? "text-xs text-destructive" : "text-xs text-muted-foreground" },
-      describe()));
+      describe())
+  };
 }

@@ -23,6 +23,8 @@ The timer checks for due work every five minutes. Set recent pages to zero for f
 
 ## Upgrade and removal
 
+The optional Sync now button appears beside Configure in the Pixiv Watch header. The card shows progress and the latest result even with settings collapsed.
+
 Run the install command from the new release, including the panel option if used. Save the printed snapshot name. Rollback restores the previous installation files while keeping current sync progress. Disable the plugin before removal. Rescan plugins and reload after changes.
 
 ```sh
