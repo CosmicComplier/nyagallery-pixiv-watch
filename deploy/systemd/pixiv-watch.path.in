@@ -1,0 +1,9 @@
+[Unit]
+Description=Run a requested Pixiv bookmark update
+
+[Path]
+PathExists=@ROOT@/storage/.pixiv-watch/manual
+Unit=pixiv-watch.service
+
+[Install]
+WantedBy=paths.target

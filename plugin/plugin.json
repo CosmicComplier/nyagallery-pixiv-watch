@@ -1,0 +1,81 @@
+{
+  "id": "pixiv-watch",
+  "name": "Pixiv 收藏追踪",
+  "version": "1.3.0",
+  "api_version": "2",
+  "description": "定期检查收藏，只补缺页，保留原图和标签。新作私密入库，取消收藏不删除归档。停用即暂停。",
+  "runtime": "python>=3.11",
+  "env_scope": "shared",
+  "entry": "main.py",
+  "permissions": [
+    "network",
+    "credentials",
+    "read_assets",
+    "write_assets",
+    "services"
+  ],
+  "provides": [
+    "service:pixiv-watch"
+  ],
+  "config_schema": [
+    {
+      "key": "scope",
+      "type": "select",
+      "label": "收藏范围",
+      "default": "public",
+      "options": [
+        {
+          "value": "public",
+          "label": "公开收藏 · 仅使用 UID"
+        },
+        {
+          "value": "public_login",
+          "label": "公开收藏 · 使用我的登录状态"
+        },
+        {
+          "value": "private",
+          "label": "私人收藏 · 当前登录账号"
+        },
+        {
+          "value": "both",
+          "label": "私人和公开收藏 · 当前登录账号"
+        }
+      ]
+    },
+    {
+      "key": "uid",
+      "type": "string",
+      "label": "Pixiv UID",
+      "placeholder": "公开模式必填，多个 UID 用逗号分隔",
+      "description": "私人模式留空即可识别本人。匿名受限时选「使用我的登录状态」，仍只查指定 UID 的公开收藏。"
+    },
+    {
+      "key": "phpsessid",
+      "type": "secret",
+      "label": "登录凭据 · PHPSESSID",
+      "placeholder": "仅登录模式需要",
+      "description": "填 Cookie 中的 PHPSESSID 值。登录失效时暂停本轮，更新后自动重试。"
+    },
+    {
+      "key": "interval_hours",
+      "type": "number",
+      "label": "检查间隔（小时）",
+      "default": 24,
+      "description": "最短 1 小时。保存并启用后首次检查在约 5 分钟内开始。"
+    },
+    {
+      "key": "recent_pages",
+      "type": "number",
+      "label": "日常检查页数（每个收藏夹）",
+      "default": 2,
+      "description": "每页 48 件。连续新增时自动往后查，每 7 天完整核对一次。填 0 每次全量核对。"
+    },
+    {
+      "key": "proxy_url",
+      "type": "string",
+      "label": "HTTP 代理（可选）",
+      "description": "可直连时留空。填写图库服务器可用的 HTTP 代理。",
+      "placeholder": "http://127.0.0.1:7890"
+    }
+  ]
+}

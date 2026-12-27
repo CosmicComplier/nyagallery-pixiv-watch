@@ -1,0 +1,13 @@
+[Unit]
+Description=Pixiv bookmark watch for NyaGallery
+After=network-online.target nyagallery.service
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@ROOT@
+ExecStart=@PYTHON@ storage/plugins/pixiv-watch/worker.py @BINARY@
+UMask=0077
+Nice=10
+NoNewPrivileges=true
+TimeoutStartSec=2h

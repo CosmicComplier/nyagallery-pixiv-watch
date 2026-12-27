@@ -1,0 +1,10 @@
+[Unit]
+Description=Check whether Pixiv bookmark sync is due
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=5min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
